@@ -94,9 +94,10 @@ const DOMBoard = (function(){
                 const title = card.title;
                 const description = card.description;
                 const color = card.color;
+                const attachments = card.attachments || [];
 
 
-                cards.push({ title, description, color })
+                cards.push({ title, description, color, attachments })
 
             }
 
