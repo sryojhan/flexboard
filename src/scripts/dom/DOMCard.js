@@ -10,6 +10,102 @@ const DOMCard = (function () {
 
     let currentlyDraggedCard = null;
 
+    const CreateAttachmentsPreview = function (attachments) {
+        const container = document.createElement('div');
+        container.classList.add('card-attachments');
+
+        if (!attachments || attachments.length === 0) {
+            container.classList.add('hidden');
+            return container;
+        }
+
+        const countBadge = document.createElement('span');
+        countBadge.classList.add('attachment-count');
+        countBadge.textContent = attachments.length;
+
+        const previewArea = document.createElement('div');
+        previewArea.classList.add('attachment-previews');
+
+        const maxPreviews = 3;
+        const displayAttachments = attachments.slice(0, maxPreviews);
+
+        displayAttachments.forEach((attachment, index) => {
+            if (attachment.type === 'image' && attachment.thumbnail) {
+                const preview = document.createElement('div');
+                preview.classList.add('attachment-preview');
+                preview.style.backgroundImage = `url(${attachment.thumbnail})`;
+                preview.dataset.index = index;
+                previewArea.appendChild(preview);
+            }
+        });
+
+        if (attachments.length > maxPreviews) {
+            const moreIndicator = document.createElement('div');
+            moreIndicator.classList.add('attachment-preview', 'more-indicator');
+            moreIndicator.textContent = `+${attachments.length - maxPreviews}`;
+            previewArea.appendChild(moreIndicator);
+        }
+
+        container.appendChild(previewArea);
+        container.appendChild(countBadge);
+
+        return container;
+    };
+
+    const UpdateAttachmentsPreview = function (cardElement, attachments) {
+        let container = cardElement.querySelector('.card-attachments');
+
+        if (!container) {
+            container = document.createElement('div');
+            container.classList.add('card-attachments');
+            const description = cardElement.querySelector('p');
+            if (description) {
+                description.after(container);
+            } else {
+                cardElement.appendChild(container);
+            }
+        }
+
+        container.innerHTML = '';
+
+        if (!attachments || attachments.length === 0) {
+            container.classList.add('hidden');
+            return;
+        }
+
+        container.classList.remove('hidden');
+
+        const previewArea = document.createElement('div');
+        previewArea.classList.add('attachment-previews');
+
+        const maxPreviews = 3;
+        const displayAttachments = attachments.slice(0, maxPreviews);
+
+        displayAttachments.forEach((attachment, index) => {
+            if (attachment.type === 'image' && attachment.thumbnail) {
+                const preview = document.createElement('div');
+                preview.classList.add('attachment-preview');
+                preview.style.backgroundImage = `url(${attachment.thumbnail})`;
+                preview.dataset.index = index;
+                previewArea.appendChild(preview);
+            }
+        });
+
+        if (attachments.length > maxPreviews) {
+            const moreIndicator = document.createElement('div');
+            moreIndicator.classList.add('attachment-preview', 'more-indicator');
+            moreIndicator.textContent = `+${attachments.length - maxPreviews}`;
+            previewArea.appendChild(moreIndicator);
+        }
+
+        const countBadge = document.createElement('span');
+        countBadge.classList.add('attachment-count');
+        countBadge.textContent = attachments.length;
+
+        container.appendChild(previewArea);
+        container.appendChild(countBadge);
+    };
+
     const CreateCardElement = function (columnContent, creationData) {
 
         const card = document.createElement('div');
@@ -29,6 +125,9 @@ const DOMCard = (function () {
         card.append(color);
         card.append(title);
         card.append(description);
+
+        const attachmentsPreview = CreateAttachmentsPreview(creationData.attachments);
+        card.append(attachmentsPreview);
 
         columnContent.append(card);
 
@@ -101,8 +200,9 @@ const DOMCard = (function () {
         });
 
         colorElement.classList.add(card.color);
-    }
 
+        UpdateAttachmentsPreview(card.element, card.attachments);
+    }
 
 
 
@@ -194,11 +294,9 @@ const DOMCard = (function () {
     }
 
 
-    return { CalculateInsertPosition, AppendCardGapBeforeElement, UnAppedCardGap, CreateCardElement, UpdateElement }
+    return { CalculateInsertPosition, AppendCardGapBeforeElement, UnAppedCardGap, CreateCardElement, UpdateElement, UpdateAttachmentsPreview }
 
 })();
-
-
 
 
 

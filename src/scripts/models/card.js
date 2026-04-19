@@ -11,11 +11,28 @@ const Card = (function () {
         const title = creationData.title;
         const description = creationData.description;
         const color = creationData.color;
+        const attachments = creationData.attachments || [];
 
-        const card = { element, id, title, description, color };
+        const card = { element, id, title, description, color, attachments };
 
         cards.push(card);
         return card;
+    }
+
+    const AddAttachment = function (card, attachment) {
+        if (!card.attachments) {
+            card.attachments = [];
+        }
+        attachment.id = crypto.randomUUID();
+        card.attachments.push(attachment);
+    }
+
+    const RemoveAttachment = function (card, attachmentId) {
+        if (!card.attachments) return;
+        const index = card.attachments.findIndex(a => a.id === attachmentId);
+        if (index !== -1) {
+            card.attachments.splice(index, 1);
+        }
     }
 
 
@@ -37,16 +54,12 @@ const Card = (function () {
     }
 
 
-    return {CreateCard, ClearAllCards, FindCard, RemoveCard};
+    return {CreateCard, ClearAllCards, FindCard, RemoveCard, AddAttachment, RemoveAttachment};
 
 })();
 
 
 export { Card };
-
-
-
-
 
 
 
